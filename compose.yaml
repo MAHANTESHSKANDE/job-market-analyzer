@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}
+      POSTGRES_DB: job_market_db
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d job_market_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    image: job-market-backend:local
+    environment: &backend_env
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres:5432/job_market_db
+      DATABASE_TEST_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres:5432/job_market_test
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in root .env}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+      ENVIRONMENT: development
+      DEBUG: "False"
+      ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      SENTIMENT_MODEL: distilbert-base-uncased-finetuned-sst-2-english
+      NER_MODEL: dslim/bert-base-uncased-ner
+      HF_HOME: /model-cache
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      TOKENIZERS_PARALLELISM: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - model_cache:/model-cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "python -m alembic upgrade head &&
+      python -m uvicorn app.main:app
+      --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=10)"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+  worker:
+    profiles: ["automation"]
+    image: job-market-backend:local
+    environment: *backend_env
+    command: >
+      celery -A app.tasks.celery_app:celery_app
+      worker --loglevel=info --concurrency=1
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+  scheduler:
+    profiles: ["automation"]
+    image: job-market-backend:local
+    environment: *backend_env
+    command: >
+      celery -A app.tasks.celery_app:celery_app
+      beat --loglevel=info
+    depends_on:
+      - worker
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  model_cache:

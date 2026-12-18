@@ -1,0 +1,162 @@
+﻿/* Dashboard overflow and responsive layout corrections */
+.platform-content {
+  min-width: 0;
+  max-width: 100%;
+}
+.market-app {
+  min-width: 0;
+  max-width: 100%;
+}
+.market-container {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.charts-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.safe-chart-card {
+  min-width: 0;
+  max-width: 100%;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.safe-chart-card .recharts-responsive-container {
+  min-width: 0;
+  max-width: 100%;
+}
+.location-legend {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  padding: 8px 0;
+}
+.location-legend-item {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: #334155;
+  background: #f8fafc;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.location-legend-dot {
+  height: 10px;
+  width: 10px;
+  border-radius: 3px;
+}
+.location-legend-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.location-legend-item strong {
+  color: #0f172a;
+  font-weight: 650;
+}
+.location-chart-summary {
+  font-size: 11px;
+  color: #64748b;
+  text-align: center;
+  padding-top: 14px;
+}
+.salary-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 25px;
+  color: #94a3b8;
+  text-align: center;
+}
+.salary-empty-state h3 {
+  color: #475569;
+  font-size: 16px;
+}
+.salary-empty-state p {
+  color: #64748b;
+  max-width: 450px;
+  line-height: 1.6;
+}
+.job-source-label {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 6px;
+}
+.original-job-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: white;
+  background: #2563eb;
+  padding: 8px 12px;
+  margin-top: 10px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+.original-job-link:hover {
+  background: #1d4ed8;
+}
+.remote-job-label {
+  display: block;
+  color: #059669;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.stats-grid {
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+}
+.stat-card {
+  min-width: 0;
+}
+.stat-card h3 {
+  overflow-wrap: anywhere;
+}
+.filters select {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 1250px) {
+  .stats-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .safe-chart-card {
+    padding: 15px;
+  }
+  .location-legend-item {
+    font-size: 11px;
+  }
+  .market-header {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}

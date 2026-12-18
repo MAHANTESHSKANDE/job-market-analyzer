@@ -1,0 +1,73 @@
+﻿# Environment variables and credentials
+.env
+.env.*
+*.pem
+*.key
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+# Node.js
+node_modules/
+dist/
+build/
+.vite/
+.vercel/
+# AI and ML caches
+.cache/
+model-cache/
+models-cache/
+huggingface/
+*.safetensors
+*.pt
+*.pth
+*.onnx
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.sql
+*.zip
+*.bak
+*.log
+backup/
+backups/
+.jma-backups/
+# Personal data and resumes
+uploads/
+resumes/
+*.pdf
+*.docx
+sample_resume.txt
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+venv/
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vercel/
+*.log
+*.zip
+*.sql
+*.db
+*.bak
+uploads/
+model-cache/
